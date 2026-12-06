@@ -1,0 +1,14 @@
+head,middle_params,enc,ent,readout,amap,L,reupload,train_s,control
+base_vqc,120,ry,sel,Y,tanh,2.0,False,False,classical_matched
+readout_Z,120,ry,sel,Z,tanh,2.0,False,False,classical_matched
+readout_X,120,ry,sel,X,tanh,2.0,False,False,classical_matched
+encoding_RX,120,rx,sel,Y,tanh,2.0,False,False,classical_matched
+angle_linear,120,ry,sel,Y,lin,2.0,False,False,classical_matched
+entangle_none,120,ry,none,Y,tanh,2.0,False,False,classical_matched
+entangle_nn,120,ry,nn,Y,tanh,2.0,False,False,classical_matched
+depth_L4,240,ry,sel,Y,tanh,4.0,False,False,classical_deep_2
+reupload_L3,240,ry,sel,Y,tanh,3.0,True,True,classical_deep_2
+reupload_L3_fixed,180,ry,sel,Y,tanh,3.0,True,False,classical_deep_2
+classical_matched,120,,,,,,,,
+classical_deep_2,240,,,,,,,,
+bottleneck_only,0,,,,,,,,

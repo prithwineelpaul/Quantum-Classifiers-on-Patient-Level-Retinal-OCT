@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Code and results for: No Robust Quantum Advantage for Variational and Kernel Quantum Classifiers on Patient-Level Retinal OCT: A Controlled Benchmark with IBM Hardware Validation"
+authors:
+  - family-names: Paul
+    given-names: Prithwineel
+    affiliation: "Institute of Engineering and Management (IEM) / University of Engineering and Management (UEM), Kolkata, India"
+  - family-names: Sarkar
+    given-names: Aneesh
+    affiliation: "Institute of Engineering and Management (IEM) / University of Engineering and Management (UEM), Kolkata, India"
+  - family-names: Pal
+    given-names: Subham
+    affiliation: "Institute of Engineering and Management (IEM) / University of Engineering and Management (UEM), Kolkata, India"
+  - family-names: Ghosh
+    given-names: Swarnali
+    affiliation: "Institute of Engineering and Management (IEM) / University of Engineering and Management (UEM), Kolkata, India"
+license: MIT
+repository-code: "https://github.com/prithwineelpaul/Quantum-Classifiers-on-Patient-Level-Retinal-OCT"
+preferred-citation:
+  type: article
+  title: "No Robust Quantum Advantage for Variational and Kernel Quantum Classifiers on Patient-Level Retinal OCT: A Controlled Benchmark with IBM Hardware Validation"
+  authors:
+    - family-names: Paul
+      given-names: Prithwineel
+    - family-names: Sarkar
+      given-names: Aneesh
+    - family-names: Pal
+      given-names: Subham
+    - family-names: Ghosh
+      given-names: Swarnali
+  journal: "Quantum Machine Intelligence"
+  year: 2026
+  notes: "Submitted"

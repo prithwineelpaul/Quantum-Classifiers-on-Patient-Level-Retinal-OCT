@@ -1,4 +1,4 @@
-# No robust quantum advantage on patient-level retinal OCT: a controlled benchmark
+# No quantum advantage on patient-level retinal OCT: a controlled benchmark
 
 Code and result files for the paper
 
@@ -24,10 +24,17 @@ notebooks/
   01_backbone_vqc_controls.ipynb          run A: split, backbone, 2-layer VQC vs controls, data efficiency, noise
   02_benchmark_hardware_external.ipynb    run B: re-uploading VQCs, quantum kernels, geometric difference, locked test
                                           run C: IBM hardware (unmitigated + mitigated), external validation
+  03_design_ablation.ipynb                run B features: one-factor-at-a-time ablation of the VQC (readout, encoding gate,
+                                          angle map, entanglement, depth, re-uploading scales) and of the kernels (qubits x bandwidth)
+  04_mechanisms.ipynb                     run B features: why the design choices act as they do (encoded angles, entanglement
+                                          of the trained circuits, spectra over all runs, robustness to depolarising noise)
 src/ibm_run.py                            the Qiskit runner used for the hardware jobs (notebook 02 writes the same file)
 scripts/verify_split.py                   recompute the patient-level split and the locked-test hash (no GPU)
 scripts/verify_cv_tests.py                recompute the corrected resampled t-tests from the saved per-fold results
 scripts/verify_hardware.py                recompute every hardware number from the raw IBM measurement bits
+scripts/circuit_descriptors.py            expressibility and entangling capability of the ablation circuits (no GPU)
+scripts/kernel_concentration.py           kernel concentration vs accuracy from notebook 03's kernel ablation, Fig. B1 (no GPU)
+scripts/mechanism_figure.py               encoded-angle distributions and noise robustness from notebook 04's outputs, Fig. B2 (no GPU)
 results/run_A, run_B, run_C               result files of the three reported runs (see results/README.md)
 data/README.md                            how to obtain the three datasets
 requirements.txt
@@ -42,18 +49,23 @@ requirements.txt
 | Table 2 (parameter counts) | B | 02 / Cell 13 | `benchmark_param_counts.csv` |
 | Table 4, Fig. 2 (CV and locked test, seven pre-declared pairs) | B | 02 / Cells 15, 17, 19, 20, 21 | `benchmark_cv_heads.csv`, `benchmark_cv_kernels.csv`, `benchmark_cv_tests.csv`, `benchmark_test_metrics.csv`, `benchmark_test_comparisons.csv`, `benchmark_verdicts.md` |
 | Fig. 3 (data efficiency) | A | 01 / Cell 13 | `data_efficiency.csv` |
-| Fig. 4, Tables A1–A2 (kernel concentration, geometric difference) | B | 02 / Cells 16, 18 | `benchmark_kernel_concentration.csv`, `benchmark_geometric_difference.csv` |
+| Fig. 4, Tables S1–S2 (kernel concentration, geometric difference) | B | 02 / Cells 16, 18 | `benchmark_kernel_concentration.csv`, `benchmark_geometric_difference.csv` |
 | Simulated noise (shots, depolarising; image noise) | A | 01 / Cells 16, 17 | `quantum_noise.csv`, `image_noise_robustness.csv` |
-| Table 5, Fig. 5, Table A4 (IBM hardware, mitigation, job list) | C | 02 / Cells 22–26 | `hw_*.npy`, `hw_info_main.json`, `hw_results.csv`, `hw_summary.json`, `hw_mitigation_comparison.csv`, `hw_mitigation_tests.csv` |
+| Table 5, Fig. 5, Table S4 (IBM hardware, mitigation, job list) | C | 02 / Cells 22–26 | `hw_*.npy`, `hw_info_main.json`, `hw_results.csv`, `hw_summary.json`, `hw_mitigation_comparison.csv`, `hw_mitigation_tests.csv` |
 | Table 6 (external validation) | C | 02 / Cells 27, 28 | `external_validation.csv`, `external_validation_tests.csv` |
 | External validation: single-model robustness, per-class F1 (exploratory) | C | 02 / Cell 29 | `external_robustness_single_models.csv`, `external_per_class_f1.csv`, `external_prediction_distribution.csv` |
-| Table A3 (run A locked / official test) | A | 01 / Cell 14 | `final_test_metrics.csv`, `final_test_comparisons.csv` |
+| Table S3 (run A locked / official test) | A | 01 / Cell 14 | `final_test_metrics.csv`, `final_test_comparisons.csv` |
+| Section 6.7, Tables 8–9 (design-choice ablation, kernel ablation) | B | 03 / Cells A4–A7 | `ablation_cv.csv`, `ablation_vs_base.csv`, `ablation_vs_classical.csv`, `ablation_spectrum.csv`, `ablation_kernels.csv` |
+| Appendix B.1, Table B1 (expressibility, entangling capability) | – | `scripts/circuit_descriptors.py` | `circuit_descriptors_summary.csv`, `circuit_descriptors_vs_f1.csv` |
+| Appendix B.2, Fig. B1 (kernel concentration vs accuracy) | B | `scripts/kernel_concentration.py` (input: `ablation_kernels.csv`) | `kernel_concentration_summary.csv`, `kernel_concentration_decay.csv`, `kernel_concentration.pdf` |
+| Appendix B.3–B.4, Tables B2–B3 (trained circuits: encoded angles, entanglement, spectra; noise robustness of the variants) | B | 04 / Cells M1–M5 | `mech_reproduction.csv`, `mech_angles.csv`, `mech_angle_hist.npz`, `mech_entanglement.csv`, `mech_spectrum_all.csv`, `mech_noise.csv` |
+| Appendix B.4, Fig. B2, Table B3 (encoded-angle distributions; noise robustness with run-to-run spread) | B | `scripts/mechanism_figure.py` (inputs: `mech_angle_hist.npz`, `mech_noise.csv`) | `mech_noise_summary.csv`, `mech_noise_vs_baseline.csv`, `mechanisms_angles_noise.pdf` |
 
-All runs use the same patient partition (paper, Table 3). Runs B and C each fine-tuned their own backbone; run A
-(notebook 01) was run in run C's results folder, so it reused run C's backbone checkpoint (`reuse_backbone = True`). Run B is
+Runs A, B and C each fine-tuned their own backbone on the same partition (paper, Table 3). Run B is
 notebook 02 with `RUN_BENCHMARK = True`; run C is notebook 02 with `RUN_BENCHMARK = False`, `RUN_EXTERNAL = True` and the IBM
-steps. Notebooks 01 and 02 reuse a backbone checkpoint or `features.npz` found in their results folder; give a run its own
-results folder (`RESULTS_DIR`) to fine-tune an independent backbone instead.
+steps. To reproduce them as independent runs, give each run its own results folder (`RESULTS_DIR`). If notebook 02 finds
+`features.npz` from notebook 01 in its results folder, it reuses those features instead of fine-tuning a new backbone, which
+saves about 40 minutes but makes runs A and B share a backbone.
 
 ## Three levels of verification
 
@@ -66,12 +78,15 @@ python scripts/verify_split.py /path/to/OCT2017 --manifest results/run_C/split_m
 # expected: locked-test SHA-256 b735ec67e3e4531ba2b911a0aa3221810d19b4c5aa1f91973c6927540a804961
 
 # CV significance tests, from the saved per-fold results
-python scripts/verify_cv_tests.py --results results/run_A     # notebook 01 (run A)
-python scripts/verify_cv_tests.py --results results/run_B     # notebook 02 (run B: paper Table 4)
-python scripts/verify_cv_tests.py --results results/run_C     # notebook 02 (run C replication)
+python scripts/verify_cv_tests.py --results results/run_B
 
 # all hardware numbers, from the raw IBM measurement bits (also re-simulates the circuit in plain numpy)
 python scripts/verify_hardware.py --results results/run_C
+
+# circuit descriptors (Table B1) and kernel concentration (Fig. B1)
+python scripts/circuit_descriptors.py results/run_B
+python scripts/kernel_concentration.py results/run_B/ablation_kernels.csv
+python scripts/mechanism_figure.py results/run_B
 ```
 
 Each script prints `PASS`/`FAIL` per check and exits non-zero if anything fails. Running notebook 02 with the default
@@ -91,6 +106,8 @@ hardware data without contacting IBM.
 | 01 | 1.5–2 h (backbone ≈ 40 min, CV ≈ 30 min, noise experiments ≈ 20 min) |
 | 02, `RUN_BENCHMARK = True` | 1.5–2.5 h (+ backbone if no features are found) |
 | 02, external validation only | ≈ 20 min |
+| 03 (uses run B's `features.npz`) | 1.5–2 h for the heads, 30–60 min for the kernel ablation |
+| 04 (uses run B's `features.npz` and `ablation_cv.csv`) | ≈ 1.5 h to retrain and save the ten variants, 15–30 min for the analyses |
 
 The split, the locked-test hash and the parameter counts are deterministic. Network training uses cuDNN autotuning and
 mixed precision, so re-trained models differ from ours at the level of GPU non-determinism (typically a few tenths of a
